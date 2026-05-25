@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>💌 Una pregunta especial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink: #ff6b9d;
+      --rose: #e91e8c;
+      --gold: #ffd700;
+      --purple: #7c4dbd;
+    }
+
+    html, body { width: 100%; height: 100%; font-family: 'Nunito', sans-serif; overflow: hidden; }
+
+    /* ───── PAGES ───── */
+    .page {
+      position: fixed; inset: 0;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px; overflow: hidden;
+    }
+    .page.active { display: flex; }
+    .page.scroll { overflow-y: auto; justify-content: flex-start; padding-top: 32px; padding-bottom: 48px; -webkit-overflow-scrolling: touch; }
+
+    /* ══════════════════════════════════════
+       PAGE 1 — LA PREGUNTA
+    ══════════════════════════════════════ */
+    #p1 { background: linear-gradient(145deg, #ff9a9e 0%, #ff6b9d 45%, #c94b8a 100%); }
+
+    /* floating hearts */
+    #hearts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .fh {
+      position: absolute; bottom: -60px;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* cat hero */
+    .cat-hero {
+      position: relative; display: inline-flex;
+      align-items: center; justify-content: center;
+      width: 160px; height: 160px;
+      margin-bottom: 28px; z-index: 1;
+    }
+    .cat-circle {
+      width: 150px; height: 150px;
+      border-radius: 50%; overflow: hidden;
+      border: 5px solid rgba(255,255,255,0.9);
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.25), 0 12px 40px rgba(100,0,60,0.4);
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      animation: catBounce 2.2s ease-in-out infinite;
+    }
+    .cat-img { width: 100%; height: 100%; object-fit: cover; }
+    .cat-emoji-fb { font-size: 4.5rem; display: none; line-height: 1; }
+    @keyframes catBounce {
+      0%,100% { transform: scale(1) rotate(-2deg); }
+      50%      { transform: scale(1.09) rotate(2.5deg) translateY(-10px); }
+    }
+    /* sparkle decorations */
+    .sp {
+      position: absolute; font-size: 1.4rem;
+      animation: sparkle 2s ease-in-out infinite;
+    }
+    .sp1 { top: -8px; right: -6px; animation-delay: .0s; }
+    .sp2 { bottom: 4px; left: -12px; font-size: 1.1rem; animation-delay: .5s; }
+    .sp3 { top: 18px; left: -16px; font-size: 1rem; animation-delay: 1s; }
+    @keyframes sparkle {
+      0%,100% { transform: translateY(0) scale(1); opacity: .7; }
+      50%      { transform: translateY(-7px) scale(1.35); opacity: 1; }
+    }
+
+    .question {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.6rem, 7vw, 2.8rem);
+      color: white; text-align: center;
+      text-shadow: 2px 3px 12px rgba(100,0,50,0.45);
+      margin-bottom: 40px; line-height: 1.35;
+      position: relative; z-index: 1;
+    }
+
+    .btns-wrap { display: flex; gap: 16px; position: relative; z-index: 2; }
+
+    .btn-yes {
+      padding: 16px 40px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      color: #1a5f3a; font-family: 'Nunito', sans-serif;
+      font-size: 1.25rem; font-weight: 900;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 6px 28px rgba(67,233,123,0.55);
+      transition: box-shadow .2s;
+      transform-origin: center;
+    }
+    .btn-yes:hover { box-shadow: 0 10px 36px rgba(67,233,123,0.75); }
+    .btn-yes:active { filter: brightness(.9); }
+
+    .btn-no {
+      padding: 16px 36px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, #f5576c, #f093fb);
+      color: white; font-family: 'Nunito', sans-serif;
+      font-size: 1.25rem; font-weight: 900;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 6px 28px rgba(245,87,108,0.45);
+    }
+    .btn-no.gone { position: fixed; transition: none !important; }
+
+    /* ══════════════════════════════════════
+       PAGE 2 — FIREWORKS
+    ══════════════════════════════════════ */
+    #p2 { background: #07071a; }
+    #fw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #rain-cats { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+    .rcat { position: absolute; animation: rainCat linear forwards; }
+    @keyframes rainCat {
+      from { opacity: 1; }
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    .yay-box { position: relative; z-index: 10; text-align: center; padding: 20px; }
+    .yay-box h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.8rem, 7vw, 3.2rem);
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(255,215,0,.8);
+      animation: goldGlow 1.5s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+    @keyframes goldGlow {
+      0%,100% { text-shadow: 0 0 20px rgba(255,215,0,.7); }
+      50%      { text-shadow: 0 0 50px rgba(255,215,0,1), 0 0 80px rgba(255,215,0,.4); }
+    }
+    .yay-box p { color: #ffb3d9; font-size: 1.2rem; font-weight: 700; margin-bottom: 28px; }
+
+    .btn-next {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      color: white; border: none;
+      padding: 15px 44px; border-radius: 50px;
+      font-size: 1.1rem; font-weight: 900;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      box-shadow: 0 6px 28px rgba(245,87,108,.5);
+      transition: transform .2s; position: relative; z-index: 10;
+    }
+    .btn-next:hover { transform: scale(1.07); }
+
+    /* ══════════════════════════════════════
+       PAGE 3 — CALENDAR
+    ══════════════════════════════════════ */
+    #p3 { background: linear-gradient(145deg, #a18cd1 0%, #fbc2eb 100%); }
+
+    .cal-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.6rem, 6.5vw, 2.6rem);
+      color: white; text-align: center;
+      text-shadow: 2px 3px 10px rgba(0,0,0,.25);
+      margin-bottom: 20px; padding: 0 10px;
+    }
+
+    .cal-card {
+      background: white; border-radius: 26px;
+      padding: 22px 18px; width: 100%; max-width: 360px;
+      box-shadow: 0 20px 60px rgba(100,60,160,.3);
+    }
+    .cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-mon { font-weight: 900; font-size: 1.1rem; color: var(--purple); text-transform: capitalize; }
+    .cal-arrow {
+      background: none; border: 2px solid var(--purple);
+      color: var(--purple); width: 34px; height: 34px;
+      border-radius: 50%; font-size: .95rem; font-weight: 700;
+      cursor: pointer; line-height: 1; transition: all .2s;
+    }
+    .cal-arrow:hover { background: var(--purple); color: white; }
+    .cal-arrow:disabled { opacity: .3; pointer-events: none; }
+
+    .cal-wnames { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 6px; }
+    .cwn {
+      text-align: center; font-size: .7rem; font-weight: 700;
+      color: #bbb; padding: 2px 0;
+    }
+    .cwn.thu { color: var(--pink); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+    .cday {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-size: .85rem; font-weight: 600;
+      cursor: pointer; position: relative;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .cday.empty     { cursor: default; pointer-events: none; }
+    .cday.past      { color: #ddd; cursor: default; pointer-events: none; }
+    .cday.avail:hover { background: #f0e6ff; }
+    .cday.avail:active { background: #d8bfff; }
+    .cday.thu-day {
+      background: linear-gradient(135deg, #ffe0f0, #ffd0e8);
+      color: var(--pink); font-weight: 900;
+    }
+    .cday.thu-day::after {
+      content: '♥'; position: absolute; bottom: 1px; right: 2px;
+      font-size: 7px; color: var(--pink); line-height: 1;
+    }
+    .cday.today { outline: 2px solid var(--purple); outline-offset: 1px; }
+    .cday.sel   { background: var(--purple) !important; color: white !important; }
+    .cday.sel::after { display: none; }
+
+    .cal-hint { margin-top: 10px; font-size: .75rem; color: #bbb; text-align: center; }
+
+    .btn-cal-go {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+      color: white; border: none;
+      padding: 15px 40px; border-radius: 50px;
+      font-size: 1.05rem; font-weight: 900;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      box-shadow: 0 6px 25px rgba(161,140,209,.45);
+      transition: transform .2s, opacity .2s;
+      opacity: .4; pointer-events: none;
+    }
+    .btn-cal-go.on { opacity: 1; pointer-events: all; }
+    .btn-cal-go.on:hover { transform: scale(1.07); }
+
+    /* ══════════════════════════════════════
+       PAGE 4 — FOOD
+    ══════════════════════════════════════ */
+    #p4 { background: linear-gradient(145deg, #fddb92 0%, #c8f7c5 100%); align-items: center; }
+
+    .food-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.4rem, 5.5vw, 2.2rem);
+      color: #b05c0a; text-align: center;
+      text-shadow: 1px 2px 6px rgba(0,0,0,.12);
+      margin-bottom: 6px; width: 100%;
+    }
+    .food-sub { font-size: .9rem; color: #888; text-align: center; margin-bottom: 16px; width: 100%; }
+
+    .food-grid {
+      display: grid; grid-template-columns: repeat(2,1fr);
+      gap: 10px; width: 100%; max-width: 400px; padding: 0 4px;
+    }
+    .fcard {
+      background: white; border-radius: 18px;
+      padding: 14px 10px; text-align: center; cursor: pointer;
+      transition: all .2s; box-shadow: 0 3px 12px rgba(0,0,0,.08);
+      border: 3px solid transparent;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .fcard:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0,0,0,.13); }
+    .fcard.sel {
+      border-color: #e07b10;
+      background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+      transform: scale(1.05);
+    }
+    .femoji { font-size: 2.3rem; display: block; margin-bottom: 5px; }
+    .fname  { font-size: .85rem; font-weight: 700; color: #555; }
+
+    .btn-food-go {
+      margin-top: 22px; margin-bottom: 36px;
+      background: linear-gradient(135deg, #f7971e, #ffd200);
+      color: white; border: none;
+      padding: 15px 48px; border-radius: 50px;
+      font-size: 1.1rem; font-weight: 900;
+      font-family: 'Nunito', sans-serif; cursor: pointer;
+      box-shadow: 0 6px 26px rgba(247,151,30,.5);
+      transition: transform .2s;
+    }
+    .btn-food-go:hover { transform: scale(1.07); }
+
+    /* ══════════════════════════════════════
+       PAGE 5 — FINAL (SPICY)
+    ══════════════════════════════════════ */
+    #p5 { background: linear-gradient(145deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%); }
+    #final-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .final-wrap { position: relative; z-index: 10; text-align: center; padding: 0 20px; max-width: 420px; }
+
+    .final-icons {
+      font-size: 2.8rem; margin-bottom: 14px;
+      animation: wiggle .55s ease-in-out infinite;
+    }
+    @keyframes wiggle {
+      0%,100% { transform: rotate(-8deg); }
+      50%      { transform: rotate(8deg); }
+    }
+
+    .final-heading {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(1.4rem, 6vw, 2.4rem);
+      color: var(--gold);
+      text-shadow: 0 0 25px rgba(255,215,0,.65);
+      margin-bottom: 22px;
+    }
+
+    .final-card {
+      background: rgba(255,255,255,.07);
+      border: 2px solid rgba(255,215,0,.35);
+      border-radius: 24px; padding: 26px 22px;
+      backdrop-filter: blur(8px);
+    }
+    .final-card p {
+      color: white;
+      font-size: clamp(.95rem, 4vw, 1.2rem);
+      font-weight: 700; line-height: 1.8;
+    }
+    .f-date  { color: var(--gold); font-size: 1.25em; }
+    .f-foods { color: #90f0b0; font-size: .9em; }
+    .f-spicy { color: var(--pink); font-weight: 900; font-size: 1.05em; }
+
+    .final-bottom { margin-top: 18px; font-size: 2rem; letter-spacing: .15em; }
+
+    /* email toast */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      background: rgba(30,30,50,.92); color: #90f0b0;
+      font-size: .85rem; font-weight: 700;
+      padding: 10px 22px; border-radius: 50px;
+      border: 1px solid rgba(144,240,176,.35);
+      backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s; z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ════════ PAGE 1: LA PREGUNTA ════════ -->
+<div id="p1" class="page active">
+  <div id="hearts"></div>
+
+  <div class="cat-hero">
+    <div class="cat-circle">
+      <!-- Replace the src below with any cat gif URL you like! -->
+      <img class="cat-img"
+           src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif"
+           alt="gato"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="cat-emoji-fb">😸</span>
+    </div>
+    <span class="sp sp1">✨</span>
+    <span class="sp sp2">💕</span>
+    <span class="sp sp3">⭐</span>
+  </div>
+
+  <p class="question">¿Quieres ir a una<br>cita conmigo? 💕</p>
+
+  <div class="btns-wrap" id="btns-wrap">
+    <button class="btn-yes" id="btn-yes" onclick="handleYes()">¡Sí! 💖</button>
+    <button class="btn-no"  id="btn-no">No...</button>
+  </div>
+</div>
+
+<!-- ════════ PAGE 2: FIREWORKS ════════ -->
+<div id="p2" class="page">
+  <canvas id="fw-canvas"></canvas>
+  <div id="rain-cats"></div>
+  <div class="yay-box">
+    <h1>¡SABÍA QUE DIRÍAS SÍ! 🎉</h1>
+    <p>Eres la más bonita del mundo 🥰</p>
+    <button class="btn-next" onclick="goToCalendar()">¿Cuándo vamos? 📅</button>
+  </div>
+</div>
+
+<!-- ════════ PAGE 3: CALENDAR ════════ -->
+<div id="p3" class="page scroll">
+  <h1 class="cal-title">¿CUANDO VAMOS??? 📅</h1>
+  <div class="cal-card">
+    <div class="cal-top">
+      <button class="cal-arrow" id="cal-prev" onclick="calNav(-1)">‹</button>
+      <span  class="cal-mon"   id="cal-label"></span>
+      <button class="cal-arrow" id="cal-next" onclick="calNav(1)">›</button>
+    </div>
+    <div class="cal-wnames">
+      <div class="cwn">Dom</div><div class="cwn">Lun</div>
+      <div class="cwn">Mar</div><div class="cwn">Mié</div>
+      <div class="cwn thu">Jue♥</div>
+      <div class="cwn">Vie</div><div class="cwn">Sáb</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-hint">💕 Los jueves son perfectos para una cita</div>
+  </div>
+  <button class="btn-cal-go" id="btn-cal-go" onclick="goToFood()">Elige una fecha ↑</button>
+</div>
+
+<!-- ════════ PAGE 4: FOOD ════════ -->
+<div id="p4" class="page scroll">
+  <h1 class="food-title">¿Qué te apetece comer? 🍽️</h1>
+  <p class="food-sub">Elige lo que quieras 😋</p>
+  <div class="food-grid">
+    <div class="fcard" onclick="pickFood(this,'Pizza')">
+      <span class="femoji">🍕</span><span class="fname">Pizza</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Sushi')">
+      <span class="femoji">🍣</span><span class="fname">Sushi</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Tacos')">
+      <span class="femoji">🌮</span><span class="fname">Tacos</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Pasta')">
+      <span class="femoji">🍝</span><span class="fname">Pasta</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Hamburguesa')">
+      <span class="femoji">🍔</span><span class="fname">Hamburguesa</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Paella')">
+      <span class="femoji">🥘</span><span class="fname">Paella</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Ramen')">
+      <span class="femoji">🍜</span><span class="fname">Ramen</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Ceviche')">
+      <span class="femoji">🐟</span><span class="fname">Ceviche</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Curry')">
+      <span class="femoji">🍛</span><span class="fname">Curry</span>
+    </div>
+    <div class="fcard" onclick="pickFood(this,'Fondue')">
+      <span class="femoji">🫕</span><span class="fname">Fondue</span>
+    </div>
+  </div>
+  <button class="btn-food-go" onclick="goToFinal()">¡Vamos! 🚀</button>
+</div>
+
+<!-- toast notification -->
+<div id="toast">📧 ¡Respuesta enviada!</div>
+
+<!-- ════════ PAGE 5: FINAL ════════ -->
+<div id="p5" class="page">
+  <canvas id="final-canvas"></canvas>
+  <div class="final-wrap">
+    <div class="final-icons">🔥💋🔥</div>
+    <h1 class="final-heading">¡Gracias, lo sabía! 😈</h1>
+    <div class="final-card">
+      <p>
+        Nos vemos el<br>
+        <span class="f-date" id="f-date">pronto</span> 📅<br>
+        <span class="f-foods" id="f-foods"></span>
+        <br>
+        No olvides...<br>
+        <span class="f-spicy">ponte falda y tanga 👀🔥</span>
+      </p>
+    </div>
+    <div class="final-bottom">💕 🐱 💕</div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────
+var noEscapes   = 0;
+var selectedDate = null;   // { y, m, d }
+var calY = 2026, calM = 4; // May 2026 (month 0-indexed)
+var chosenFoods = [];
+
+var _fwRaf = null, _fwInt = null, _catInt = null, _finalRaf = null;
+
+var TODAY = new Date(2026, 4, 25);
+
+var MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+              'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var DAYS   = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+var MONSL  = ['enero','febrero','marzo','abril','mayo','junio',
+              'julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+// ─────────────────────────────────────────
+//  PAGES
+// ─────────────────────────────────────────
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('p'+n).classList.add('active');
+}
+
+// ─────────────────────────────────────────
+//  PAGE 1 — FLOATING HEARTS
+// ─────────────────────────────────────────
+(function(){
+  var cont  = document.getElementById('hearts');
+  var pool  = ['💕','💖','💗','🌸','✨','🐱','💝','🦋','🌷','⭐'];
+  setInterval(function(){
+    var el = document.createElement('div');
+    el.className = 'fh';
+    el.textContent = pool[Math.floor(Math.random()*pool.length)];
+    el.style.left = (Math.random()*100)+'%';
+    el.style.fontSize = (.6+Math.random()*1.4)+'rem';
+    var dur = 4+Math.random()*5;
+    el.style.animationDuration = dur+'s';
+    el.style.opacity = .4+Math.random()*.5;
+    cont.appendChild(el);
+    setTimeout(function(){ el.remove(); }, dur*1000+300);
+  }, 480);
+})();
+
+// ─────────────────────────────────────────
+//  PAGE 1 — NO BUTTON ESCAPE
+// ─────────────────────────────────────────
+var noBtn  = document.getElementById('btn-no');
+var yesBtn = document.getElementById('btn-yes');
+
+var noMsgs  = ['No...','Noooo 😠','¡Para ya! 😡','¡¡PARA!! 😤','nooo!! 🤬'];
+var yesMsgs = ['¡Sí! 💖','¡Sí porfis! 🥺','¡¡Sí sí sí!! 💕','¡¡CLARO QUE SÍ!! 🎉'];
+
+var _noMoving = false;
+function escapeNo() {
+  if (_noMoving) return;
+  _noMoving = true;
+  setTimeout(function(){ _noMoving = false; }, 200);
+
+  noEscapes++;
+  var w  = window.innerWidth,  h  = window.innerHeight;
+  var bw = noBtn.offsetWidth  || 90;
+  var bh = noBtn.offsetHeight || 52;
+  var mg = 18;
+  var x  = mg + Math.random()*(w - bw - mg*2);
+  var y  = mg + Math.random()*(h - bh - mg*2);
+
+  noBtn.classList.add('gone');
+  noBtn.style.left = x+'px';
+  noBtn.style.top  = y+'px';
+  noBtn.textContent = noMsgs[Math.min(noEscapes-1, noMsgs.length-1)];
+
+  var s = Math.min(1 + noEscapes*0.18, 2.5);
+  yesBtn.style.transform = 'scale('+s+')';
+  yesBtn.textContent = yesMsgs[Math.min(noEscapes-1, yesMsgs.length-1)];
+}
+
+// Desktop — escape on hover (prevents click)
+noBtn.addEventListener('mouseenter', escapeNo);
+// Mobile — escape on touchstart (preventDefault stops the click)
+noBtn.addEventListener('touchstart', function(e){
+  e.preventDefault();
+  escapeNo();
+}, { passive: false });
+// Fallback
+noBtn.addEventListener('click', function(e){ e.preventDefault(); escapeNo(); });
+
+function handleYes() {
+  showPage(2);
+  startFireworks();
+}
+
+// ─────────────────────────────────────────
+//  PAGE 2 — FIREWORKS
+// ─────────────────────────────────────────
+function startFireworks() {
+  var canvas = document.getElementById('fw-canvas');
+  var ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  var COLS = ['#ff6b9d','#ffd700','#ff4444','#43e97b','#4cf5f5','#f093fb','#ffaa00','#00d2ff'];
+  var bursts = [];
+
+  function spawnBurst() {
+    var x   = 80 + Math.random()*(canvas.width-160);
+    var y   = 60 + Math.random()*canvas.height*.55;
+    var col = COLS[Math.floor(Math.random()*COLS.length)];
+    var pts = [];
+    var n   = 55 + Math.floor(Math.random()*30);
+    for (var i = 0; i < n; i++) {
+      var a   = (Math.PI*2*i/n)+(Math.random()-.5)*.28;
+      var spd = 2.5+Math.random()*5.5;
+      pts.push({
+        x:x, y:y, vx:Math.cos(a)*spd, vy:Math.sin(a)*spd,
+        alpha:1, sz:1.5+Math.random()*2.8, decay:.011+Math.random()*.01
+      });
+    }
+    bursts.push({col:col, pts:pts});
+  }
+  spawnBurst();
+  _fwInt = setInterval(spawnBurst, 360);
+
+  function frame() {
+    _fwRaf = requestAnimationFrame(frame);
+    ctx.fillStyle = 'rgba(7,7,26,.18)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    for (var i = bursts.length-1; i >= 0; i--) {
+      var b = bursts[i], live = false;
+      for (var j = 0; j < b.pts.length; j++) {
+        var p = b.pts[j];
+        if (p.alpha <= 0) continue;
+        live = true;
+        p.x += p.vx; p.y += p.vy;
+        p.vy += .07; p.vx *= .984;
+        p.alpha -= p.decay;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle   = b.col;
+        ctx.shadowColor = b.col;
+        ctx.shadowBlur  = 6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.sz, 0, Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (!live) bursts.splice(i,1);
+    }
+  }
+  frame();
+
+  // Cats rain
+  var CATS = ['🐱','🐈','😸','😻','🐾','😺','🐯','🦁'];
+  _catInt = setInterval(function(){
+    var cont = document.getElementById('rain-cats');
+    var el   = document.createElement('div');
+    el.className   = 'rcat';
+    el.textContent = CATS[Math.floor(Math.random()*CATS.length)];
+    el.style.left  = Math.random()*100+'%';
+    el.style.top   = '-60px';
+    var sz  = 1.3+Math.random()*2.2;
+    var dur = 3+Math.random()*4;
+    el.style.fontSize         = sz+'rem';
+    el.style.animationDuration = dur+'s';
+    cont.appendChild(el);
+    setTimeout(function(){ el.remove(); }, dur*1000+300);
+  }, 200);
+}
+
+function stopFireworks() {
+  if (_fwRaf)  cancelAnimationFrame(_fwRaf);
+  if (_fwInt)  clearInterval(_fwInt);
+  if (_catInt) clearInterval(_catInt);
+}
+
+function goToCalendar() {
+  stopFireworks();
+  showPage(3);
+  renderCal(calY, calM);
+}
+
+// ─────────────────────────────────────────
+//  PAGE 3 — CALENDAR
+// ─────────────────────────────────────────
+function calNav(d) {
+  calM += d;
+  if (calM > 11) { calM = 0; calY++; }
+  if (calM < 0)  { calM = 11; calY--; }
+  renderCal(calY, calM);
+}
+
+function renderCal(y, m) {
+  document.getElementById('cal-label').textContent = MONTHS[m]+' '+y;
+  var firstDow    = new Date(y, m, 1).getDay();
+  var daysInMonth = new Date(y, m+1, 0).getDate();
+  var grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  for (var i = 0; i < firstDow; i++) {
+    var emp = document.createElement('div');
+    emp.className = 'cday empty';
+    grid.appendChild(emp);
+  }
+
+  for (var d = 1; d <= daysInMonth; d++) {
+    var date  = new Date(y, m, d);
+    var past  = date < TODAY;
+    var isToday = date.toDateString() === TODAY.toDateString();
+    var isThu = date.getDay() === 4;
+    var isSel = selectedDate && selectedDate.y===y && selectedDate.m===m && selectedDate.d===d;
+
+    var el  = document.createElement('div');
+    var cls = 'cday';
+    if (past)   cls += ' past';
+    else        cls += ' avail'+(isThu ? ' thu-day' : '');
+    if (isToday) cls += ' today';
+    if (isSel)   cls += ' sel';
+    el.className = cls;
+    el.textContent = d;
+
+    if (!past) {
+      (function(dy, yr, mo){
+        el.addEventListener('click', function(){
+          selectedDate = { y:yr, m:mo, d:dy };
+          var dt  = new Date(yr, mo, dy);
+          var btn = document.getElementById('btn-cal-go');
+          btn.classList.add('on');
+          btn.textContent = '¡El '+DAYS[dt.getDay()]+' '+dy+' de '+MONSL[mo]+'! 🎉';
+          renderCal(yr, mo);
+        });
+      })(d, y, m);
+    }
+    grid.appendChild(el);
+  }
+
+  document.getElementById('cal-prev').disabled = (y===2026 && m===4);
+  document.getElementById('cal-next').disabled = (y===2026 && m===7);
+}
+
+function goToFood() {
+  if (!selectedDate) return;
+  showPage(4);
+}
+
+// ─────────────────────────────────────────
+//  PAGE 4 — FOOD
+// ─────────────────────────────────────────
+function pickFood(card, name) {
+  card.classList.toggle('sel');
+  var idx = chosenFoods.indexOf(name);
+  if (idx === -1) chosenFoods.push(name);
+  else chosenFoods.splice(idx, 1);
+}
+
+function goToFinal() {
+  showPage(5);
+  setFinalText();
+  startFinalParticles();
+  sendResultEmail();
+}
+
+function sendResultEmail() {
+  if (!selectedDate) return;
+  var dt      = new Date(selectedDate.y, selectedDate.m, selectedDate.d);
+  var dateStr = DAYS[dt.getDay()]+' '+selectedDate.d+' de '+MONSL[selectedDate.m]+' '+selectedDate.y;
+  var foods   = chosenFoods.length > 0 ? chosenFoods.join(', ') : '(no eligió comida)';
+
+  fetch('https://formsubmit.co/ajax/nervoml14@gmail.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      _subject: '💕 ¡Ella dijo que SÍ a la cita!',
+      fecha_elegida: dateStr,
+      comida_elegida: foods,
+      _captcha: 'false',
+      _template: 'table'
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    if (data.success === 'true' || data.success === true) showToast('📧 ¡Respuesta enviada a tu email!');
+    else showToast('⚠️ No se pudo enviar el email');
+  })
+  .catch(function(){ showToast('⚠️ Sin conexión, no se envió'); });
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 4000);
+}
+
+// ─────────────────────────────────────────
+//  PAGE 5 — FINAL
+// ─────────────────────────────────────────
+function setFinalText() {
+  if (!selectedDate) return;
+  var dt  = new Date(selectedDate.y, selectedDate.m, selectedDate.d);
+  var txt = DAYS[dt.getDay()]+' '+selectedDate.d+' de '+MONSL[selectedDate.m];
+  document.getElementById('f-date').textContent = txt;
+  var foodEl = document.getElementById('f-foods');
+  if (chosenFoods.length > 0) {
+    foodEl.textContent = 'Ya sé que quieres '+chosenFoods.join(', ')+' 😋';
+    foodEl.style.display = 'inline';
+  } else {
+    foodEl.style.display = 'none';
+  }
+}
+
+function startFinalParticles() {
+  var canvas = document.getElementById('final-canvas');
+  var ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  var parts  = [];
+  var EMOJIS = ['💕','🔥','✨','💋','🌹','🥰','😈','💫','🎀','🍷'];
+  var COLS   = ['#ff6b9d','#ffd700','#ff4444','#f093fb','#ffaa00','#ff8c69'];
+
+  setInterval(function(){
+    if (Math.random() > .55) {
+      parts.push({
+        type:'emoji', emoji:EMOJIS[Math.floor(Math.random()*EMOJIS.length)],
+        x:Math.random()*canvas.width, y:canvas.height+10,
+        vx:(Math.random()-.5)*1.8, vy:-(1.5+Math.random()*3.2),
+        alpha:1, decay:.0035, sz:18+Math.random()*18
+      });
+    } else {
+      parts.push({
+        type:'dot', color:COLS[Math.floor(Math.random()*COLS.length)],
+        x:Math.random()*canvas.width, y:canvas.height+10,
+        vx:(Math.random()-.5)*2.2, vy:-(2+Math.random()*4),
+        alpha:1, decay:.005, sz:2.5+Math.random()*4
+      });
+    }
+  }, 75);
+
+  function frame() {
+    _finalRaf = requestAnimationFrame(frame);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for (var i = parts.length-1; i >= 0; i--) {
+      var p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy -= .013;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0 || p.y < -70) { parts.splice(i,1); continue; }
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      if (p.type === 'emoji') {
+        ctx.font = p.sz+'px serif';
+        ctx.fillText(p.emoji, p.x, p.y);
+      } else {
+        ctx.fillStyle  = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur  = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.sz, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  frame();
+}
+</script>
+</body>
+</html>
